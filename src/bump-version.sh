@@ -10,14 +10,14 @@ bump_my_version() {
 }
 
 # Get the current version before bumping
-previous_version="$(bump_my_version show-bump | head -1 | awk '{print $1}')"
+previous_version="$(bump_my_version show-bump | awk 'NR == 1 {print $1}')"
 echo "Current version: ${previous_version}"
 
 # Perform the version bump
 bump_my_version bump "${BUMP_TYPE}"
 
 # Get the new version after bumping
-current_version="$(bump_my_version show-bump | head -1 | awk '{print $1}')"
+current_version="$(bump_my_version show-bump | awk 'NR == 1 {print $1}')"
 if [[ ${previous_version} == "${current_version}" ]]; then
   echo 'No version bump required.'
   exit 0
@@ -51,7 +51,7 @@ if ! pr_url="$(gh pr create --base="${base_branch}" \
   --body="This PR updates the version from ${previous_version} to ${current_version}." \
   --label="${LABELS_TO_ADD}" 2> "${pr_create_error_file}")"; then
   pr_create_error="$(< "${pr_create_error_file}")"
-  if echo "${pr_create_error}" | grep -q 'GitHub Actions is not permitted to create or approve pull requests'; then
+  if grep -q 'GitHub Actions is not permitted to create or approve pull requests' <<< "${pr_create_error}"; then
     log_error "Failed to create pull request due to insufficient permissions. Please ensure 'Allow GitHub Actions to create and approve pull requests' is enabled in your repository settings (Settings > Actions > General > Workflow permissions). Refer to the README for more details."
     exit 1
   elif [[ -n ${pr_url} ]]; then
