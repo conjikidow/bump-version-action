@@ -76,7 +76,7 @@ repos:
       - id: shellcheck
 
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: d404e5f8df91caf272f64aaa0330d88504f09d28  # frozen: v4.20.6
+    rev: e20a1c55c1d0d094b631dc7977d78464a3aad5b9  # frozen: v4.21.1
     hooks:
       - id: commitizen
       - id: commitizen-branch
